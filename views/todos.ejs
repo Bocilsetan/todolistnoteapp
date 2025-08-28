@@ -1,0 +1,53 @@
+<%- include('partials/header') %>
+
+<main class="container mx-auto mt-10 px-4">
+    <div class="bg-white p-8 rounded-2xl shadow-lg">
+        <h1 class="text-3xl font-bold text-gray-800 mb-6">To-Do List</h1>
+
+        <!-- Form Tambah To-Do dengan Deadline -->
+        <form action="/todos/add" method="POST" class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center mb-8">
+            <input type="text" name="task" placeholder="Tambah tugas baru..." class="md:col-span-2 p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition" required>
+            <div class="relative">
+                <input type="date" name="deadline" class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition text-gray-500">
+            </div>
+            <button type="submit" class="md:col-span-3 w-full bg-blue-500 text-white p-3 rounded-lg hover:bg-blue-600 transition font-semibold">Tambah Tugas</button>
+        </form>
+
+        <!-- Daftar To-Do -->
+        <ul class="space-y-4">
+            <% todos.forEach(todo => { %>
+                <li class="flex items-center justify-between p-4 rounded-lg transition duration-200 <%= todo.completed ? 'bg-green-50 text-gray-400' : 'bg-gray-50' %>">
+                    <div>
+                        <div class="flex items-center">
+                             <!-- BARU: Indikator status deadline -->
+                            <% if (todo.status === 'Overdue' && !todo.completed) { %>
+                                <span class="text-xs font-semibold mr-2 px-2.5 py-0.5 rounded-full bg-red-100 text-red-800">TERLAMBAT</span>
+                            <% } %>
+                            <span class="flex-grow <%= todo.completed ? 'line-through' : '' %>">
+                                <%= todo.task %>
+                            </span>
+                        </div>
+                        <p class="text-xs text-gray-400 mt-1">
+                            Dibuat: <%= todo.createdAt.toLocaleDateString('id-ID', { day: '2-digit', month: 'short' }) %>
+                            <% if (todo.deadline) { %>
+                                | <span class="font-medium <%= (todo.status === 'Overdue' && !todo.completed) ? 'text-red-500' : 'text-gray-500' %>">
+                                    Deadline: <%= new Date(todo.deadline).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) %>
+                                  </span>
+                            <% } %>
+                        </p>
+                    </div>
+                    <div class="flex items-center space-x-3 ml-4 flex-shrink-0">
+                        <a href="/todos/toggle/<%= todo.id %>" class="text-sm font-medium px-3 py-1 rounded-full <%= todo.completed ? 'bg-yellow-200 text-yellow-800 hover:bg-yellow-300' : 'bg-green-200 text-green-800 hover:bg-green-300' %> transition">
+                            <%= todo.completed ? 'Batal' : 'Selesai' %>
+                        </a>
+                        <a href="/todos/delete/<%= todo.id %>" class="text-red-500 hover:text-red-700 transition" onclick="return confirm('Anda yakin ingin menghapus tugas ini?')">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                        </a>
+                    </div>
+                </li>
+            <% }) %>
+        </ul>
+    </div>
+</main>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,90 @@
+<%- include('partials/header') %>
+
+<main class="container mx-auto mt-10 px-4">
+    <div class="text-center">
+        <h1 class="text-5xl font-bold text-gray-800">Selamat Datang!</h1>
+        <p class="text-gray-600 mt-4 text-lg">Pilih aplikasi yang ingin Anda gunakan.</p>
+    </div>
+
+    <!-- DIUBAH: Bagian reminder sekarang selalu muncul -->
+    <div class="mt-10 max-w-3xl mx-auto bg-white p-6 rounded-2xl shadow-lg">
+        <div class="text-center">
+            <% if (locals.upcomingTodo) { %>
+                <!-- Tampilan jika ADA tugas terdekat -->
+                <h2 class="text-lg font-semibold text-gray-700">Tugas Terdekat!</h2>
+                <p class="text-2xl font-bold text-gray-800 mt-1"><%= upcomingTodo.task %></p>
+                <div id="countdown" data-deadline="<%= upcomingTodo.deadline.toISOString() %>" class="mt-4 text-3xl font-bold text-yellow-600 tracking-wider">
+                    <!-- Countdown akan diisi oleh JavaScript -->
+                </div>
+                <p class="text-sm text-gray-500 mt-2">
+                    Batas Waktu: <%= new Date(upcomingTodo.deadline).toLocaleString('id-ID', { dateStyle: 'full', timeStyle: 'short' }) %>
+                </p>
+            <% } else { %>
+                <!-- Tampilan jika TIDAK ADA tugas terdekat -->
+                <h2 class="text-lg font-semibold text-gray-700">Tidak Ada Tugas Mendatang</h2>
+                <p class="text-gray-500 mt-2">Buat tugas baru dengan deadline untuk melihat pengingat di sini.</p>
+            <% } %>
+        </div>
+    </div>
+
+    <div class="mt-10 grid grid-cols-1 md:grid-cols-2 gap-8">
+        <!-- Card untuk To-Do List -->
+        <a href="/todos" class="block p-8 bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-shadow duration-300">
+            <div class="flex items-center">
+                <div class="p-3 bg-blue-100 rounded-xl">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" /></svg>
+                </div>
+                <div class="ml-4">
+                    <h2 class="text-2xl font-bold text-gray-800">To-Do List</h2>
+                    <p class="text-gray-500 mt-1">Kelola semua tugas harian Anda.</p>
+                </div>
+            </div>
+        </a>
+
+        <!-- Card untuk Notes App -->
+        <a href="/notes" class="block p-8 bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-shadow duration-300">
+            <div class="flex items-center">
+                <div class="p-3 bg-yellow-100 rounded-xl">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-yellow-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
+                </div>
+                <div class="ml-4">
+                    <h2 class="text-2xl font-bold text-gray-800">Aplikasi Catatan</h2>
+                    <p class="text-gray-500 mt-1">Tulis dan simpan semua ide Anda.</p>
+                </div>
+            </div>
+        </a>
+    </div>
+</main>
+
+<!-- BARU: Script untuk Countdown -->
+<script>
+    const countdownElement = document.getElementById('countdown');
+    if (countdownElement) {
+        const deadline = new Date(countdownElement.dataset.deadline).getTime();
+
+        const interval = setInterval(() => {
+            const now = new Date().getTime();
+            const distance = deadline - now;
+
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            let countdownText = '';
+            if (days > 0) countdownText += days + 'h ';
+            countdownText += ('0' + hours).slice(-2) + ':' + ('0' + minutes).slice(-2) + ':' + ('0' + seconds).slice(-2);
+            
+            countdownElement.innerHTML = countdownText;
+
+            if (distance < 0) {
+                clearInterval(interval);
+                countdownElement.innerHTML = "WAKTU HABIS!";
+                countdownElement.classList.remove('text-yellow-600');
+                countdownElement.classList.add('text-red-600');
+            }
+        }, 1000);
+    }
+</script>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,26 @@
+<%- include('partials/header') %>
+
+<main class="container mx-auto mt-10 px-4">
+    <div class="bg-white p-8 rounded-2xl shadow-lg max-w-4xl mx-auto">
+        <h1 class="text-4xl font-bold text-gray-800"><%= note.title %></h1>
+        <div class="text-sm text-gray-500 mb-6 border-b pb-4">
+            <p>Dibuat pada: <%= note.createdAt.toLocaleString('id-ID', { dateStyle: 'full', timeStyle: 'short' }) %></p>
+            <% if (note.deadline) { %>
+                <p class="font-medium text-blue-600 mt-1">
+                    Deadline: <%= new Date(note.deadline).toLocaleDateString('id-ID', { dateStyle: 'full' }) %>
+                </p>
+            <% } %>
+        </div>
+        <div class="prose max-w-none text-gray-700">
+            <form action="/notes/save/<%= note.id %>" method="POST">
+                <textarea name="content" rows="10" class="w-full p-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition"><%= note.content %></textarea>
+                <button type="submit" class="mt-4 bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition font-semibold">Simpan Perubahan</button>
+            </form>
+        </div>
+        <div class="mt-8 border-t pt-4">
+            <a href="/notes" class="text-blue-500 hover:underline font-semibold">&larr; Kembali ke Daftar Catatan</a>
+        </div>
+    </div>
+</main>
+
+<%- include('partials/footer') %>
